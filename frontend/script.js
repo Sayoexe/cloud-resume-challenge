@@ -1,53 +1,69 @@
-// Add the deployed API Gateway URL here to enable the live visitor counter.
+// Add your deployed API Gateway URL here to enable the live visitor counter.
 const COUNTER_API_URL = "";
 
-const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector("#nav-links");
+// 1. Dark / Light Mode Toggle
+const themeBtn = document.getElementById("theme-toggle");
+const savedTheme = localStorage.getItem("theme") || "dark";
 
-if (menuToggle && navLinks) {
-  menuToggle.addEventListener("click", () => {
-    const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-    menuToggle.setAttribute("aria-expanded", String(!isOpen));
-    menuToggle.setAttribute("aria-label", isOpen ? "Open navigation" : "Close navigation");
-    navLinks.classList.toggle("is-open", !isOpen);
-  });
-
-  navLinks.addEventListener("click", (event) => {
-    if (event.target instanceof HTMLAnchorElement) {
-      menuToggle.setAttribute("aria-expanded", "false");
-      menuToggle.setAttribute("aria-label", "Open navigation");
-      navLinks.classList.remove("is-open");
-    }
-  });
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("theme", theme);
+  themeBtn.textContent = theme === "dark" ? "☀️ Light" : "🌙 Dark";
 }
 
-const year = document.querySelector("#year");
-if (year) {
-  year.textContent = String(new Date().getFullYear());
+setTheme(savedTheme);
+
+themeBtn.addEventListener("click", () => {
+  const current = document.documentElement.getAttribute("data-theme");
+  setTheme(current === "dark" ? "light" : "dark");
+});
+
+// 2. Dropdown Menu Toggle
+const dropdown = document.getElementById("actions-dropdown");
+const dropdownBtn = dropdown.querySelector(".dropdown-btn");
+
+dropdownBtn.addEventListener("click", (event) => {
+  event.stopPropagation();
+  const isOpen = dropdown.classList.toggle("is-open");
+  dropdownBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.addEventListener("click", () => {
+  dropdown.classList.remove("is-open");
+  dropdownBtn.setAttribute("aria-expanded", "false");
+});
+
+// 3. Mobile Navigation Toggle
+const menuBtn = document.getElementById("menu-toggle");
+const navLinks = document.getElementById("nav-links");
+
+menuBtn.addEventListener("click", () => {
+  const isOpen = navLinks.classList.toggle("is-open");
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+// 4. Footer Year
+document.getElementById("year").textContent = String(new Date().getFullYear());
+
+// 5. Live Visitor Counter (API Gateway + Lambda + DynamoDB)
+const heroCounter = document.getElementById("hero-visitor-count");
+const footerCounter = document.getElementById("visitor-count");
+
+function updateCounters(text) {
+  heroCounter.textContent = text;
+  footerCounter.textContent = text;
 }
 
-const counter = document.querySelector("#visitor-count");
-if (counter) {
-  if (!COUNTER_API_URL) {
-    counter.textContent = "Add API URL to script.js";
-  } else {
-    fetch(COUNTER_API_URL, { cache: "no-store" })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Visitor counter request failed (${response.status})`);
-        }
-        return response.json();
-      })
-      .then((data) => {
-        const count = data.count ?? data.visitorCount ?? data.visitors;
-        if (!Number.isFinite(Number(count)) || Number(count) < 0) {
-          throw new Error("Visitor counter returned an invalid count");
-        }
-        counter.textContent = `${Number(count).toLocaleString()} visitors`;
-      })
-      .catch((error) => {
-        console.error("Could not load visitor count:", error);
-        counter.textContent = "Counter unavailable";
-      });
-  }
+if (!COUNTER_API_URL) {
+  updateCounters("Add API URL");
+} else {
+  fetch(COUNTER_API_URL)
+    .then((res) => res.json())
+    .then((data) => {
+      const count = data.count ?? data.visitorCount ?? data.visitors;
+      updateCounters(`${Number(count).toLocaleString()} visitors`);
+    })
+    .catch(() => {
+      updateCounters("Unavailable");
+    });
 }
