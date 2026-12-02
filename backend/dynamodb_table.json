@@ -1,0 +1,9 @@
+{
+  "TableName": "cloud-resume-visitors",
+  "Region": "ap-south-1",
+  "PartitionKey": "id (String)",
+  "InitialItem": {
+    "id": "visitor-count",
+    "views": 0
+  }
+}
