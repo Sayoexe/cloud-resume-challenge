@@ -1,4 +1,4 @@
-name: Upload Website to S3
+name: Upload Website and Lambda to AWS
 
 on:
   push:
@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Log into AWS
-        uses: aws-actions/configure-aws-credentials@v6
+        uses: aws-actions/configure-aws-credentials@v4
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -21,4 +21,10 @@ jobs:
 
       - name: Copy frontend files to S3 bucket
         run: |
-          aws s3 sync frontend s3://${{ secrets.S3_BUCKET_NAME }} --delete 
+          aws s3 sync frontend s3://${{ secrets.S3_BUCKET_NAME }} --delete
+
+      - name: Deploy backend code to Lambda
+        uses: aws-actions/aws-lambda-deploy@v1.1.0
+        with:
+          function-name: ${{ secrets.LAMBDA_FUNCTION_NAME }}
+          code-artifacts-dir: backend
