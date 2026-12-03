@@ -120,6 +120,16 @@ button {
   gap: 10px;
 }
 
+.header-counter {
+  color: var(--muted);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.header-counter strong {
+  color: var(--accent);
+}
+
 .theme-btn,
 .dropdown-btn,
 .menu-btn {
@@ -445,5 +455,11 @@ button {
 
   .nav-links.is-open {
     display: flex;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-counter-label {
+    display: none;
   }
 }

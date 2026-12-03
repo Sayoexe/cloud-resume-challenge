@@ -72,14 +72,20 @@ if (yearElement) {
 // 5. Live Visitor Counter (API Gateway + Lambda + DynamoDB)
 const heroCounter = document.getElementById("hero-visitor-count");
 const footerCounter = document.getElementById("visitor-count");
+const headerCounter = document.getElementById("header-visitor-count");
 
-function updateCounters(text) {
+
+function updateCounters(text, headerText = text) {
   if (heroCounter) {
     heroCounter.textContent = text;
   }
 
   if (footerCounter) {
     footerCounter.textContent = text;
+  }
+
+  if (headerCounter) {
+    headerCounter.textContent = headerText;
   }
 }
 
@@ -97,13 +103,12 @@ if (!COUNTER_API_URL) {
       return response.json();
     })
     .then((data) => {
-      const count = Number(data.views);
 
-      if (!Number.isFinite(count)) {
-        throw new Error("Invalid visitor count");
-      }
+      const count = Number(
+  data.views ?? data.count ?? data.visitorCount ?? data.visitors ?? 0
+);
 
-      updateCounters(`${count.toLocaleString()} visitors`);
+updateCounters(`${count.toLocaleString()} visitors`);
     })
     .catch((error) => {
       console.error("Visitor counter error:", error);
