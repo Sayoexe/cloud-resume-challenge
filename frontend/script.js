@@ -48,10 +48,12 @@ document.getElementById("year").textContent = String(new Date().getFullYear());
 // 5. Live Visitor Counter (API Gateway + Lambda + DynamoDB)
 const heroCounter = document.getElementById("hero-visitor-count");
 const footerCounter = document.getElementById("visitor-count");
+const headerCounter = document.getElementById("header-visitor-count");
 
-function updateCounters(text) {
+function updateCounters(text, headerText = text) {
   heroCounter.textContent = text;
   footerCounter.textContent = text;
+  headerCounter.textContent = headerText;
 }
 
 if (!COUNTER_API_URL) {
@@ -60,8 +62,9 @@ if (!COUNTER_API_URL) {
   fetch(COUNTER_API_URL)
     .then((res) => res.json())
     .then((data) => {
-      const count = data.count ?? data.visitorCount ?? data.visitors;
-      updateCounters(`${Number(count).toLocaleString()} visitors`);
+      const count = data.views ?? data.count ?? data.visitorCount ?? data.visitors;
+      const formattedCount = Number(count).toLocaleString();
+      updateCounters(`${formattedCount} visitors`, formattedCount);
     })
     .catch(() => {
       updateCounters("Unavailable");
