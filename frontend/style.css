@@ -1,25 +1,31 @@
 /* 1. Color Variables for Dark & Light Mode */
 :root,
 [data-theme="dark"] {
-  --bg: #0b1120;
-  --bg-alt: #111827;
-  --card: #162033;
-  --text: #f8fafc;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-text: #082f49;
-  --border: rgba(148, 163, 184, 0.2);
+  color-scheme: dark;
+  --bg: #0b1220;
+  --bg-alt: #101c2d;
+  --card: #15243a;
+  --text: #edf4ff;
+  --muted: #a5b4c8;
+  --accent: #5eead4;
+  --accent-hover: #2dd4bf;
+  --accent-text: #082421;
+  --border: rgba(165, 190, 218, 0.16);
+  --glow: 94, 234, 212;
 }
 
 [data-theme="light"] {
-  --bg: #f8fafc;
-  --bg-alt: #eef2f6;
+  color-scheme: light;
+  --bg: #f5f8fc;
+  --bg-alt: #eaf1f6;
   --card: #ffffff;
-  --text: #0f172a;
-  --muted: #475569;
-  --accent: #0284c7;
+  --text: #152337;
+  --muted: #526277;
+  --accent: #087f8c;
+  --accent-hover: #066a75;
   --accent-text: #ffffff;
-  --border: rgba(15, 23, 42, 0.14);
+  --border: rgba(21, 35, 55, 0.12);
+  --glow: 8, 127, 140;
 }
 
 /* 2. Base Reset & Typography */
@@ -34,7 +40,9 @@ html {
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse at 82% 8%, rgba(var(--glow), 0.09), transparent 34%),
+    var(--bg);
   color: var(--text);
   font-family: "Inter", system-ui, sans-serif;
   line-height: 1.6;
@@ -73,6 +81,7 @@ button {
   z-index: 20;
   background: var(--bg);
   border-bottom: 1px solid var(--border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
 }
 
 .nav {
@@ -240,8 +249,15 @@ button {
 }
 
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), var(--accent-hover));
   color: var(--accent-text);
+  box-shadow: 0 8px 20px rgba(var(--glow), 0.18);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 24px rgba(var(--glow), 0.26);
 }
 
 .btn-outline {
@@ -333,6 +349,13 @@ button {
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--card);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(var(--glow), 0.38);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
 }
 
 .card h3 {
